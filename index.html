@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<title>Comunica</title>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#1f5fbf;color:#fff;font:24px/1.4 system-ui,sans-serif;text-align:center}p{padding:24px;max-width:24ch}</style>
+</head>
+<body>
+<p id="m" role="status">Abriendo…</p>
+<script>
+addEventListener('hashchange',()=>location.reload());
+(async()=>{
+  const di=t=>{document.getElementById('m').textContent=t};
+  let guardada='';try{guardada=localStorage.getItem('cp-enlace')||''}catch{}
+  const clave=location.hash.slice(1)||guardada;
+  if(!/^[\w-]{43}$/.test(clave))return di('Abre el enlace completo que te envió la familia.');
+  let b;
+  try{const r=await fetch('datos.bin?v=5659498f8600');if(!r.ok)throw 0;b=new Uint8Array(await r.arrayBuffer())}
+  catch{return di('No se pudo descargar. Revisa la conexión y vuelve a abrir el enlace.')}
+  let d;
+  try{
+    const k=await crypto.subtle.importKey('raw',Uint8Array.from(atob(clave.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)),'AES-GCM',false,['decrypt']);
+    d=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.subarray(0,12)},k,b.subarray(12)));
+  }catch{return di('El enlace no es válido o fue reemplazado. Pide uno nuevo a la familia.')}
+  try{localStorage.setItem('cp-enlace',clave)}catch{}
+  const n=new DataView(d.buffer).getUint32(0),texto=new TextDecoder(),tipo={jpg:'image/jpeg',m4a:'audio/mp4',js:'text/javascript',html:'text/html'};
+  let i=4+n,html='';const a={};
+  for(const[f,l]of JSON.parse(texto.decode(d.subarray(4,4+n)))){
+    const x=d.subarray(i,i+=l);
+    if(f==='index.html')html=texto.decode(x);else a[f]=URL.createObjectURL(new Blob([x],{type:tipo[f.split('.').pop()]}));
+  }
+  window.ARCHIVOS=a;
+  html=html.replace(/<script src="([^"]+)"/g,(t,f)=>'<script src="'+(a[f]||f)+'"');
+  document.open();document.write(html);document.close();
+})();
+</script>
+</body>
+</html>
