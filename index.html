@@ -18,11 +18,11 @@ addEventListener('hashchange',()=>location.reload());
   const clave=location.hash.slice(1)||guardada;
   if(!/^[\w-]{43}$/.test(clave))return di('Abre el enlace completo que te envió la familia.');
   let b;
-  try{const r=await fetch('datos.bin?v=5659498f8600');if(!r.ok)throw 0;b=new Uint8Array(await r.arrayBuffer())}
+  try{const r=await fetch('datos.bin?v=8d6e78446fbb');if(!r.ok)throw 0;b=new Uint8Array(await r.arrayBuffer())}
   catch{return di('No se pudo descargar. Revisa la conexión y vuelve a abrir el enlace.')}
-  let d;
+  let d,k;
   try{
-    const k=await crypto.subtle.importKey('raw',Uint8Array.from(atob(clave.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)),'AES-GCM',false,['decrypt']);
+    k=await crypto.subtle.importKey('raw',Uint8Array.from(atob(clave.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)),'AES-GCM',false,['decrypt']);
     d=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.subarray(0,12)},k,b.subarray(12)));
   }catch{return di('El enlace no es válido o fue reemplazado. Pide uno nuevo a la familia.')}
   try{localStorage.setItem('cp-enlace',clave)}catch{}
@@ -33,6 +33,10 @@ addEventListener('hashchange',()=>location.reload());
     if(f==='index.html')html=texto.decode(x);else a[f]=URL.createObjectURL(new Blob([x],{type:tipo[f.split('.').pop()]}));
   }
   window.ARCHIVOS=a;
+  window.ABRIR=async()=>{
+    const r=await fetch('video.bin?v=7d4f09ef7fc2');if(!r.ok)throw 0;const x=new Uint8Array(await r.arrayBuffer());
+    return new Blob([await crypto.subtle.decrypt({name:'AES-GCM',iv:x.subarray(0,12)},k,x.subarray(12))],{type:'video/mp4'});
+  };
   html=html.replace(/<script src="([^"]+)"/g,(t,f)=>'<script src="'+(a[f]||f)+'"');
   document.open();document.write(html);document.close();
 })();
